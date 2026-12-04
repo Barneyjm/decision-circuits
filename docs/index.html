@@ -598,6 +598,8 @@ agent = create_agent(model, tools=[read_file, delete_file, send_email], middlewa
 (function () {
   const $ = id => document.getElementById(id);
   const f2 = x => x.toFixed(2);
+  // Match gates._near: a probability on the edge of the band is decided.
+  const near = (p, threshold, band) => Math.abs(p - threshold) < band - 1e-9;
   function settle(name, value, p, uncertain, trace, policy, conf) {
     const el = $('g-' + name), badge = $(name + '-badge'), val = $(name + '-val'), tr = $(name + '-trace'), hu = $(name + '-human');
     el.classList.remove('yes', 'no', 'hold'); badge.classList.remove('yes', 'no', 'hold');
@@ -623,13 +625,13 @@ agent = create_agent(model, tools=[read_file, delete_file, send_email], middlewa
     const names = ['billing', 'technical', 'other']; const top = d.indexOf(Math.max(...d)); $('dept-o').textContent = names[top];
     // redact: (pii & ~business) >= 0.6, band 0.1
     const notB = 1 - business, pr = pii * notB, tau = 0.6, band = 0.1;
-    settle('redact', pr >= tau, pr, Math.abs(pr - tau) < band, ['pii p=' + f2(pii), 'not business -> p=' + f2(notB), 'and under independence -> p=' + f2(pr)], 'escalate', null);
+    settle('redact', pr >= tau, pr, near(pr, tau, band), ['pii p=' + f2(pii), 'not business -> p=' + f2(notB), 'and under independence -> p=' + f2(pr)], 'escalate', null);
     // route: argmax with confidence floor; confidence = 1 - H/logN
     const H = -d.reduce((s, p) => s + (p > 0 ? p * Math.log(p) : 0), 0); const conf = Math.max(0, 1 - H / Math.log(3));
     settle('route', names[top], d[top], conf < 0.35, ['dept -> ' + names[top] + ' p=' + f2(d[top]) + ' conf=' + f2(conf) + ' (min 0.35)'], 'abstain', conf);
     // human: (angry | pii) >= 0.6
     const po = 1 - (1 - angry) * (1 - pii);
-    settle('human', po >= 0.6, po, Math.abs(po - 0.6) < 0.1, ['angry p=' + f2(angry), 'pii p=' + f2(pii), 'or under independence -> p=' + f2(po)], 'abstain', null);
+    settle('human', po >= 0.6, po, near(po, 0.6, 0.1), ['angry p=' + f2(angry), 'pii p=' + f2(pii), 'or under independence -> p=' + f2(po)], 'abstain', null);
   }
 
   ['pii', 'business', 'angry', 'd0', 'd1', 'd2'].forEach(id => $(id).addEventListener('input', update));
