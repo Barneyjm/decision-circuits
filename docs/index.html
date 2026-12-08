@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Decision circuits: ask a model typed questions, get probabilities, decide in code. A Python library for calibrated, auditable decisions with System One models.">
+<meta name="description" content="Decision Circuits makes tripline: it finds the callers who are up to no good, from AI agents probing your API to trusted GitHub accounts that turn, and stops them. Also: decision-circuits, an open-source library for deciding in code.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decision Circuits">
-<meta property="og:title" content="Decision Circuits">
-<meta property="og:description" content="Don't ask the model to decide. Ask it questions. Decide in code. A Python library for calibrated, auditable decisions with System One models.">
+<meta property="og:title" content="Decision Circuits, makers of tripline">
+<meta property="og:description" content="tripline: trust your users again. It finds the callers who are up to no good, from AI agents probing your API to trusted GitHub accounts that turn, and stops them.">
 <meta property="og:url" content="https://decisioncircuits.com/">
 <meta property="og:image" content="https://decisioncircuits.com/og.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <link rel="canonical" href="https://decisioncircuits.com/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23000%22/><circle cx=%2250%22 cy=%2250%22 r=%2222%22 fill=%22%230B1F5E%22/><path d=%22M50 36 L63 58 L37 58 Z%22 fill=%22%232447C9%22/></svg>">
 <meta name="theme-color" content="#000000">
-<title>Decision Circuits</title>
+<title>Decision Circuits · makers of tripline</title>
 <link rel="stylesheet" href="/fonts.css">
 <style>
   :root {
@@ -245,6 +245,29 @@
   footer a { color: var(--mist); }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  /* tripline, first */
+  header.top nav a.tl { color: var(--ice); font-weight: 600; }
+  .tl-hero { margin-top: 64px; display: grid; gap: 26px; max-width: 980px; }
+  .tl-mark { display: inline-flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 26px; color: var(--ice); text-decoration: none; }
+  .tl-hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 7vw, 78px); line-height: 1.0; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+  .tl-hero h1 em { font-style: italic; }
+  .tl-hero .tl-lede { font-size: clamp(18px, 2.1vw, 21px); color: var(--mist); max-width: 40em; margin: 0; }
+  .tl-hero .tl-lede b { color: var(--ice); font-weight: 500; }
+  .tl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .tl-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: linear-gradient(180deg, rgba(36,71,201,.16), rgba(36,71,201,.04)); }
+  .tl-card h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0 0 6px; }
+  .tl-card p { margin: 0; color: var(--mist); }
+  .tl-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tl-cta a { display: inline-block; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-weight: 500; border: 1px solid var(--die); }
+  .tl-cta a.go { background: var(--die); color: #fff; }
+  .tl-cta a.go:hover { background: var(--die-edge); }
+  .tl-cta a.alt { color: var(--ice); border-color: var(--line); }
+  .tl-cta a.alt:hover { border-color: var(--die-edge); }
+  .also { margin-top: 96px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 20px; color: var(--mist); }
+  .also b { font-style: normal; color: var(--ice); font-weight: 400; }
+  .claim .h1like em { font-style: italic; }
+  .claim .h1like { font-style: normal; color: var(--ice); margin-top: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.04; letter-spacing: -.015em; margin: 0 0 20px; text-wrap: balance; }
 </style>
 </head>
 <body>
@@ -252,12 +275,25 @@
   <header class="top">
     <div class="brand">Decision Circuits</div>
     <nav>
-      <a href="#family">Family</a><a href="#quiz">Quiz</a><a href="#api">API</a><a href="#try">Try it</a><a href="#write">Write one</a><a href="#numbers">Numbers</a><a href="#scoreboard">Scoreboard</a><a href="#agents">Agents</a><a href="#models">Models</a>
+      <a class="tl" href="https://tripline.decisioncircuits.com/">tripline</a><a href="#family">Family</a><a href="#quiz">Quiz</a><a href="#api">API</a><a href="#try">Try it</a><a href="#write">Write one</a><a href="#numbers">Numbers</a><a href="#scoreboard">Scoreboard</a><a href="#agents">Agents</a><a href="#models">Models</a>
       <a href="https://github.com/Barneyjm/decision-circuits">GitHub</a><a href="https://pypi.org/project/decision-circuits/">PyPI</a>
     </nav>
   </header>
 
-  <div class="hero">
+  <section class="tl-hero" aria-labelledby="tl-h">
+    <a class="tl-mark" href="https://tripline.decisioncircuits.com/" aria-label="tripline"><svg width="44" height="20" viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8H33" stroke="#4A6BE0" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="8" r="5" fill="#000" stroke="#4A6BE0" stroke-width="2.5"/></svg>tripline</a>
+    <h1 id="tl-h">Trust your users <em>again</em>.</h1>
+    <p class="tl-lede">tripline finds the callers who are up to no good, and stops them. <b>AI agents that sign up and then probe your API. Trusted GitHub accounts that turn.</b> It watches what each one does, decides in seconds, and our add-ons act on it.</p>
+    <div class="tl-cards">
+      <div class="tl-card"><h3>For your site</h3><p>Send tripline your request records. It tells you which callers to slow down, send to a decoy, or block, and why: in your app, at your proxy, or in your firewall.</p></div>
+      <div class="tl-card"><h3>For your GitHub</h3><p>The tripline GitHub App flags a contributor who slips a file that runs on checkout into a pull request and then force-pushes it away. A red check appears before anyone opens the branch. Free for open source.</p></div>
+    </div>
+    <div class="tl-cta"><a class="go" href="https://tripline.decisioncircuits.com/">Go to tripline</a><a class="alt" href="https://tripline.decisioncircuits.com/github/app">Install the GitHub App</a></div>
+  </section>
+
+  <p class="also">Also from us: <b>Decision Circuits</b>, our open-source library for asking models typed questions and deciding in code.</p>
+
+  <div class="hero" style="margin-top:28px">
     <div class="sphere-wrap">
       <div class="sphere" id="sphere" role="button" tabindex="0" aria-label="Ask again: surfaces the answer for another example case">
         <div class="window stir" id="window"><div class="die" id="die"><div class="answer" id="hero-answer">Yes<small>p 0.95</small></div></div></div>
@@ -265,7 +301,7 @@
       <p class="hint" id="hint">tap, or shake your phone</p>
     </div>
     <div class="claim">
-      <h1>Don't ask the model to decide. Ask it questions. <em>Decide in code.</em></h1>
+      <h2 class="h1like">Don't ask the model to decide. Ask it questions. <em>Decide in code.</em></h2>
       <p class="lede">A decision circuit is a set of typed questions a model answers with probabilities, and a set of gates that turn those probabilities into decisions: thresholds, AND/OR/NOT, votes, verification. The model never sees the gates. Every decision carries its probability, its outcome, and a trace. <b>When the number sits too close to a threshold to call, the gate says so and a human gets the case.</b></p>
       <div class="install"><span class="c">$</span><span>pip install <b>decision-circuits</b></span><span class="c"># no dependencies</span></div>
     </div>
