@@ -298,7 +298,7 @@
       </div>
       <div class="sphere-wrap tl-ballwrap">
         <div class="sphere" id="tl-ball" role="button" tabindex="0" aria-label="Ask tripline about another caller" aria-describedby="tl-why"><div class="window"><div class="die" id="tl-die"><div class="answer long" id="tl-ans">Reply hazy, try again</div></div></div></div>
-        <p class="tl-why" id="tl-why" aria-live="polite"><span class="who">Most traffic decisions are a guess.</span><span class="why">Tap the ball for a real one.</span></p>
+        <p class="tl-why" id="tl-why" aria-live="polite"><span class="who">Most sites just guess.</span><span class="why">Tap the ball for a real answer.</span></p>
       </div>
     </div>
     <div class="tl-cards">
@@ -915,20 +915,22 @@ agent = create_agent(model, tools=[read_file, delete_file, send_email], middlewa
   if(!ball)return;
   var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var EX=[
-    {a:"block",k:"p 0.97",who:"acct_8812 \u00b7 example",why:"walked 40 other customers' orders in 3 minutes"},
-    {a:"allow",k:"p 0.02",who:"acct_2210 \u00b7 example",why:"a customer: 14 requests, all for their own data"},
-    {a:"flagged",k:"p 0.90",who:"@eve on GitHub \u00b7 example",why:"pushed .vscode/tasks.json, then force-pushed it away 30 minutes later"},
-    {a:"divert",k:"p 0.97",who:"203.0.113.9 \u00b7 example",why:"asked for /.env and /.git/config 61 times in an hour"}
+    {a:"block",k:"data snoop",who:"acct_8812",why:"Read 40 other customers' orders in 3 minutes."},
+    {a:"allow",k:"customer",who:"acct_2210",why:"A normal customer. Only looked at their own stuff."},
+    {a:"flagged",k:"GitHub",who:"@eve",why:"Snuck in a file, then deleted it to hide it."},
+    {a:"divert",k:"secret hunter",who:"203.0.113.9",why:"Hunted for passwords 61 times in an hour."}
   ];
+  var PLAIN={secret_scanner:["secret hunter","Hunted for passwords and secret files."],ssrf:["key thief","Tried to steal the site's cloud keys."],api_explorer:["site mapper","Poked at pages that don't exist."],enumerator:["data snoop","Read other people's data."],credential_attack:["password guesser","Tried lots of passwords."],crawler:["bot","A bot crawling the site."],lockstep:["copycat","Moved in step with other accounts."],campaign:["intruder","Part of a bigger attack."],network:["flagged elsewhere","Other sites flagged this one too."]};
+  function plain(x){var k=PLAIN[x.kind]||["odd one","Acted strangely."];var m=/(\d+) requests/.exec(x.reason||"");return {label:k[0],line:k[1]+(m?" "+m[1]+" tries.":"")};}
   var live=[],queue=[],n=0,busy=false;
   function ago(t){var s=Date.now()/1000-t;if(s<90)return"just now";if(s<5400)return Math.round(s/60)+" min ago";if(s<129600)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" days ago";}
   fetch("https://tripline.decisioncircuits.com/live",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
-    live=(d.recent||[]).filter(function(x){return x.action&&x.action!=="allow";}).slice(0,8).map(function(x){return {a:x.action,k:String(x.kind||"").replace(/_/g," "),who:x.caller+" \u00b7 "+ago(x.at),why:x.reason||"",real:true};});
+    live=(d.recent||[]).filter(function(x){return x.action&&x.action!=="allow";}).slice(0,8).map(function(x){var p=plain(x);return {a:x.action,k:p.label,who:x.caller+" \u00b7 "+ago(x.at),why:p.line,real:true};});
   }).catch(function(){});
   function next(){if(!queue.length){var l=live.slice(),e=EX.slice();while(l.length||e.length){if(l.length)queue.push(l.shift());if(e.length)queue.push(e.shift());}}return queue.shift();}
   function show(x){
     ans.textContent="";ans.appendChild(document.createTextNode(x.a));var sm=document.createElement("small");sm.textContent=x.k;ans.appendChild(sm);ans.classList.toggle("long",x.a.length>8);
-    why.textContent="";[["who",x.who],["why",x.why],["src",x.real?"A real answer about a visitor to tripline's site.":"An example."]].forEach(function(p){var e=document.createElement("span");e.className=p[0];e.textContent=p[1];why.appendChild(e);});
+    why.textContent="";[["who",x.who],["why",x.why],["src",x.real?"A real visitor to tripline's site.":"Example."]].forEach(function(p){var e=document.createElement("span");e.className=p[0];e.textContent=p[1];why.appendChild(e);});
   }
   function ask(){
     if(busy)return;busy=true;n++;var x=next();
