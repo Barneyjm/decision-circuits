@@ -264,6 +264,14 @@
   .tl-cta a.go:hover { background: var(--die-edge); }
   .tl-cta a.alt { color: var(--ice); border-color: var(--line); }
   .tl-cta a.alt:hover { border-color: var(--die-edge); }
+  .tl-top { display: grid; grid-template-columns: 1fr minmax(240px, 360px); gap: 24px 56px; align-items: center; }
+  @media (max-width: 820px) { .tl-top { grid-template-columns: 1fr; } .tl-ballwrap { justify-items: start; } }
+  .tl-sub { font-family: var(--serif); font-size: clamp(24px, 3vw, 32px); color: var(--ice); margin: 14px 0 18px; }
+  .tl-why { min-height: 5.4em; text-align: center; max-width: 22rem; margin: 0; }
+  .tl-why .who { display: block; font-family: var(--mono); font-size: 13px; color: var(--ice); }
+  .tl-why .why { display: block; font-size: 14px; color: var(--mist); margin-top: 2px; }
+  .tl-why .src { display: block; font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--haze); margin-top: 6px; }
+  @media (max-width: 820px) { .tl-why { text-align: left; } }
   .also { margin-top: 96px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 20px; color: var(--mist); }
   .also b { font-style: normal; color: var(--ice); font-weight: 400; }
   .claim .h1like em { font-style: italic; }
@@ -282,8 +290,17 @@
 
   <section class="tl-hero" aria-labelledby="tl-h">
     <a class="tl-mark" href="https://tripline.decisioncircuits.com/" aria-label="tripline"><svg width="44" height="20" viewBox="0 0 34 16" aria-hidden="true"><path d="M1 8H33" stroke="#4A6BE0" stroke-width="2.5" stroke-linecap="round"/><circle cx="17" cy="8" r="5" fill="#000" stroke="#4A6BE0" stroke-width="2.5"/></svg>tripline</a>
-    <h1 id="tl-h">Trust your users <em>again</em>.</h1>
-    <p class="tl-lede">tripline finds the callers who are up to no good, and stops them. <b>AI agents that sign up and then probe your API. Trusted GitHub accounts that turn.</b> It watches what each one does, decides in seconds, and our add-ons act on it.</p>
+    <div class="tl-top">
+      <div class="tl-text">
+        <h1 id="tl-h">Get real answers about your <em>users</em>.</h1>
+        <p class="tl-sub">Not a hope and a prayer.</p>
+        <p class="tl-lede">tripline watches what every caller does, then tells you who to slow down, send to a decoy, or block, and why. <b>AI agents that sign up and then probe your API. Trusted GitHub accounts that turn.</b> Our add-ons act on it.</p>
+      </div>
+      <div class="sphere-wrap tl-ballwrap">
+        <div class="sphere" id="tl-ball" role="button" tabindex="0" aria-label="Ask tripline about another caller" aria-describedby="tl-why"><div class="window"><div class="die" id="tl-die"><div class="answer long" id="tl-ans">Reply hazy, try again</div></div></div></div>
+        <p class="tl-why" id="tl-why" aria-live="polite"><span class="who">Most traffic decisions are a guess.</span><span class="why">Tap the ball for a real one.</span></p>
+      </div>
+    </div>
     <div class="tl-cards">
       <div class="tl-card"><h3>For your site</h3><p>Send tripline your request records. It tells you which callers to slow down, send to a decoy, or block, and why: in your app, at your proxy, or in your firewall.</p></div>
       <div class="tl-card"><h3>For your GitHub</h3><p>The tripline GitHub App flags a contributor who slips a file that runs on checkout into a pull request and then force-pushes it away. A red check appears before anyone opens the branch. Free for open source.</p></div>
@@ -890,6 +907,39 @@ agent = create_agent(model, tools=[read_file, delete_file, send_email], middlewa
     } catch (err) { out.textContent = 'Could not reach api.decisioncircuits.com: ' + err.message; }
     btn.disabled = false;
   });
+})();
+</script>
+<script>
+(function(){
+  var ball=document.getElementById("tl-ball"),die=document.getElementById("tl-die"),ans=document.getElementById("tl-ans"),why=document.getElementById("tl-why");
+  if(!ball)return;
+  var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var EX=[
+    {a:"block",k:"p 0.97",who:"acct_8812 \u00b7 example",why:"walked 40 other customers' orders in 3 minutes"},
+    {a:"allow",k:"p 0.02",who:"acct_2210 \u00b7 example",why:"a customer: 14 requests, all for their own data"},
+    {a:"flagged",k:"p 0.90",who:"@eve on GitHub \u00b7 example",why:"pushed .vscode/tasks.json, then force-pushed it away 30 minutes later"},
+    {a:"divert",k:"p 0.97",who:"203.0.113.9 \u00b7 example",why:"asked for /.env and /.git/config 61 times in an hour"}
+  ];
+  var live=[],queue=[],n=0,busy=false;
+  function ago(t){var s=Date.now()/1000-t;if(s<90)return"just now";if(s<5400)return Math.round(s/60)+" min ago";if(s<129600)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" days ago";}
+  fetch("https://tripline.decisioncircuits.com/live",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+    live=(d.recent||[]).filter(function(x){return x.action&&x.action!=="allow";}).slice(0,8).map(function(x){return {a:x.action,k:String(x.kind||"").replace(/_/g," "),who:x.caller+" \u00b7 "+ago(x.at),why:x.reason||"",real:true};});
+  }).catch(function(){});
+  function next(){if(!queue.length){var l=live.slice(),e=EX.slice();while(l.length||e.length){if(l.length)queue.push(l.shift());if(e.length)queue.push(e.shift());}}return queue.shift();}
+  function show(x){
+    ans.textContent="";ans.appendChild(document.createTextNode(x.a));var sm=document.createElement("small");sm.textContent=x.k;ans.appendChild(sm);ans.classList.toggle("long",x.a.length>8);
+    why.textContent="";[["who",x.who],["why",x.why],["src",x.real?"A real answer about a visitor to tripline's site.":"An example."]].forEach(function(p){var e=document.createElement("span");e.className=p[0];e.textContent=p[1];why.appendChild(e);});
+  }
+  function ask(){
+    if(busy)return;busy=true;n++;var x=next();
+    if(still){show(x);busy=false;return;}
+    ball.classList.remove("shaking");void ball.offsetWidth;ball.classList.add("shaking");
+    die.classList.remove("rise");void die.offsetWidth;die.classList.add("sink");
+    setTimeout(function(){show(x);die.classList.remove("sink");void die.offsetWidth;die.classList.add("rise");busy=false;},480);
+  }
+  ball.addEventListener("click",ask);
+  ball.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ask();}});
+  setTimeout(function(){if(!n)ask();},2200);
 })();
 </script>
 </body>
